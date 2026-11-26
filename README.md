@@ -62,13 +62,13 @@ latebridge compare-policies --data data --work work-policies
 pytest -q
 ```
 
-`--restart-from-truth` kills the job at the record position recorded in `data/truth.json`, then resumes from the last checkpoint. Use `--preset small` with `generate` for the 80-viewer, one-day configuration the tests use. `python -m latebridge` works as well as the `latebridge` script.
+`--restart-from-truth` simulates a kill (a cooperative stop at a kill point) at the record position recorded in `data/truth.json`, then resumes from the last checkpoint. Use `--preset small` with `generate` for the 80-viewer, one-day configuration the tests use. `python -m latebridge` works as well as the `latebridge` script.
 
 ## Example output
 
 All of this was produced by the commands above on the seeded data (seed 7).
 
-`run` with a mid-run restart:
+`run` with a simulated mid-run kill (the `killed after record` line is the CLI's own wording for it):
 
 ```text
 wrote 59,268 heartbeats for 754 keys (2,468 planned sessions, 120 two-way and 15 three-way offline
@@ -79,7 +79,7 @@ policy eager: consumed 59,268 records, 115,988 changelog records, stats {'accept
 'late_dropped': 40, 'merges': 150, 'rekeys': 218, 'purged': 2468}
 ```
 
-The job died 1,707 records after its last checkpoint. The materialiser had already applied 1,972 changelog records past that checkpoint, and after the replay it ignored all 1,972 of them. The final changelog is byte-identical to an uninterrupted run.
+The simulated kill (a cooperative stop) came 1,707 records after the last checkpoint. The materialiser had already applied 1,972 changelog records past that checkpoint, and after the replay it ignored all 1,972 of them. The final changelog is byte-identical to an uninterrupted run.
 
 `verify` (end-to-end, against the Polars oracle and the generator's truth):
 
@@ -157,7 +157,7 @@ The suite (80 tests, warnings are errors) covers:
 - a randomised check (8 seeds, both policies) that the materialised changelog equals a Polars sessionisation of the accepted events;
 - the materialiser: replays are no-ops, signed aggregates return to zero, the append-only baseline overcounts by exactly the number of `-D` records;
 - the generator: determinism, the injected episode shapes and counts, the spacing that rules out accidental merges, and the stray heartbeats;
-- end to end on the small configuration and on the full 400-viewer configuration with a mid-run kill: final sessions equal the oracle and the planned sessions, merge removals equal 150, `late_dropped` equals the generator's 40, restart changes no output row, and no session state is left after the final watermark;
+- end to end on the small configuration and on the full 400-viewer configuration with a simulated mid-run kill: final sessions equal the oracle and the planned sessions, merge removals equal 150, `late_dropped` equals the generator's 40, restart changes no output row, and no session state is left after the final watermark;
 - the CLI, including a failing `verify` after the materialised table is tampered with.
 
 ## Project layout
