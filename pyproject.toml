@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "latebridge"
+version = "0.1.0"
+description = "Event-time sessionization with retractions: late heartbeats merge emitted sessions, and the signed changelog keeps downstream metrics equal to a batch recompute."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "latebridge contributors" }]
+dependencies = [
+  "polars>=1.0",
+  "typer>=0.12",
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "pyyaml>=6.0",
+]
+
+[project.scripts]
+latebridge = "latebridge.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/latebridge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".tmp", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
